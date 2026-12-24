@@ -1,5 +1,6 @@
 const BASE_URL = 'https://forum-api.dicoding.dev/v1';
 const TOKEN_KEY = 'accessToken';
+const TIMEOUT = 15000;
 
 export function getAccessToken() {
   return localStorage.getItem(TOKEN_KEY);
@@ -20,12 +21,20 @@ async function request(path, { method = 'GET', body } = {}) {
   if (token) headers.Authorization = `Bearer ${token}`;
   if (body) headers['Content-Type'] = 'application/json';
 
-  const response = await fetch(`${BASE_URL}${path}`, {
-    method,
-    headers,
-    body: body ? JSON.stringify(body) : undefined,
-  });
-  const result = await response.json();
+  let result;
+
+  try {
+    const response = await fetch(`${BASE_URL}${path}`, {
+      method,
+      headers,
+      body: body ? JSON.stringify(body) : undefined,
+      signal: AbortSignal.timeout(TIMEOUT),
+    });
+    result = await response.json();
+  } catch {
+    // Server mati, terlalu lama membalas, atau membalas halaman HTML.
+    throw new TypeError('Server sedang bermasalah. Coba lagi nanti.');
+  }
 
   if (result.status !== 'success') {
     throw new Error(result.message);
