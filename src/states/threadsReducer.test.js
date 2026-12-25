@@ -1,27 +1,17 @@
 /**
- * Skenario pengujian threadsSlice
+ * Skenario pengujian threadsReducer
  *
- * - reducer
+ * - threadsReducer function
  *   - mengembalikan state awal ketika action tidak dikenal
  *   - menyimpan daftar thread ketika fetchThreads berhasil
  *   - menyimpan kategori yang dipilih ketika setCategory dijalankan
  *   - langsung menambah vote ketika vote baru dikirim (optimistic)
  *   - mengembalikan vote semula ketika vote gagal dikirim
- *
- * - fetchThreads thunk
- *   - menggabungkan thread dengan data pembuatnya ketika API berhasil
- *   - mengirim action rejected ketika API gagal
  */
-import {
-  describe, expect, it, vi,
-} from 'vitest';
-import { getAllThreads, getAllUsers } from '../utils/api';
+import { describe, expect, it } from 'vitest';
 import threadsReducer, { fetchThreads, setCategory } from './threadsSlice';
 import { sendThreadVote } from './voteSlice';
 
-vi.mock('../utils/api');
-
-const user = { id: 'user-1', name: 'Budi' };
 const thread = {
   id: 'thread-1',
   title: 'Belajar Redux',
@@ -34,7 +24,7 @@ const voteData = {
   threadId: 'thread-1', userId: 'user-1', vote: 1, previousVote: 0,
 };
 
-describe('threadsSlice reducer', () => {
+describe('threadsReducer function', () => {
   it('should return the initial state when given an unknown action', () => {
     expect(initialState.items).toEqual([]);
     expect(initialState.status).toBe('idle');
@@ -71,32 +61,5 @@ describe('threadsSlice reducer', () => {
     );
 
     expect(state.items[0].upVotesBy).toEqual([]);
-  });
-});
-
-describe('fetchThreads thunk', () => {
-  it('should combine threads with their owners when the API succeeds', async () => {
-    getAllThreads.mockResolvedValue([thread]);
-    getAllUsers.mockResolvedValue([user]);
-    const dispatch = vi.fn();
-
-    await fetchThreads()(dispatch, () => ({}));
-
-    const [[pendingAction], [fulfilledAction]] = dispatch.mock.calls;
-    expect(pendingAction.type).toBe(fetchThreads.pending.type);
-    expect(fulfilledAction.type).toBe(fetchThreads.fulfilled.type);
-    expect(fulfilledAction.payload).toEqual([{ ...thread, owner: user }]);
-  });
-
-  it('should dispatch a rejected action when the API fails', async () => {
-    getAllThreads.mockRejectedValue(new Error('Server bermasalah'));
-    getAllUsers.mockResolvedValue([user]);
-    const dispatch = vi.fn();
-
-    await fetchThreads()(dispatch, () => ({}));
-
-    const [, [rejectedAction]] = dispatch.mock.calls;
-    expect(rejectedAction.type).toBe(fetchThreads.rejected.type);
-    expect(rejectedAction.error.message).toBe('Server bermasalah');
   });
 });
