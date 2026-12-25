@@ -7,13 +7,18 @@
  *   - menampilkan pesan yang mudah dipahami ketika server tidak bisa dihubungi
  */
 import {
-  afterEach, describe, expect, it, vi,
+  afterEach, beforeEach, describe, expect, it, vi,
 } from 'vitest';
 import { getAllThreads } from './api';
 
 const SERVER_ERROR = 'Server sedang bermasalah. Coba lagi nanti.';
 
 describe('getAllThreads function', () => {
+  beforeEach(() => {
+    // Dibuat tiruan, karena localStorage tidak selalu tersedia di semua versi Node.js.
+    vi.stubGlobal('localStorage', { getItem: () => null });
+  });
+
   afterEach(() => {
     vi.unstubAllGlobals();
   });
